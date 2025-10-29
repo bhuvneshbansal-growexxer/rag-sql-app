@@ -36,20 +36,20 @@ class MilvusManager:
     def create_collection_with_index(self, name: str, dim: int = 128, description: str = "", metric_type="COSINE"):
         """Create a collection and automatically create an index on its vector field."""
 
-        # 1️⃣ Create collection
+        # Create collection
         fields = self.field_schema()
         schema = CollectionSchema(fields, description=description)
         collection = Collection(name=name, schema=schema)
         print(f"Collection '{name}' created with dimension {dim}")
 
-        # 2️⃣ Create index
+        # 2️Create index
         index_params = {
             "metric_type": metric_type,
             "index_type": "HNSW",
             "params": {"M": 8, "efConstruction": 64}
         }
         collection.create_index(field_name="embedding", index_params=index_params)
-        print(f"✅ Index created on collection '{name}' with type {index_params['index_type']}")
+        print(f" Index created on collection '{name}' with type {index_params['index_type']}")
 
         return collection, index_params
 
