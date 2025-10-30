@@ -9,7 +9,7 @@ import os
 load_dotenv()
 
 
-class MilvusManager:
+class MilvusCollectionManager:
     def __init__(self, uri: str = os.getenv("MILVUS_URI"), token: str = os.getenv("MILVUS_TOKEN"), alias: str = "default"):
         """Initialize and connect to Milvus/Zilliz cluster."""
         self.uri = uri
@@ -42,7 +42,7 @@ class MilvusManager:
         collection = Collection(name=name, schema=schema)
         print(f"Collection '{name}' created with dimension {dim}")
 
-        # 2️Create index
+        # Create index
         index_params = {
             "metric_type": metric_type,
             "index_type": "HNSW",
@@ -57,12 +57,42 @@ class MilvusManager:
 
     def insert_vectors(self, collection_name: str, vectors):
         """Insert list of vectors into the collection."""
-        collection = Collection(collection_name)
-        mr = collection.insert([vectors])
-        print(f" Inserted {len(vectors)} vectors into '{collection_name}'")
-        return mr
+        pass
+    
+class RetrievalMilvusCollectionManager:
+    def __init__(self, uri: str = os.getenv("MILVUS_URI"), token: str = os.getenv("MILVUS_TOKEN"), alias: str = "default"):
+        self.uri = uri
+        self.token = token
+        self.alias = alias
+    
+    def load_collection(self, collection_name: str):
+        """Load an existing collection from Milvus."""
+        collection = Collection(name=collection_name)
+        collection.load()
+        print(f"Collection '{collection_name}' loaded.")
+        return collection
+
+    def search_vectors(self, collection: Collection, query_vectors, top_k: int = 5):
+        """Search for similar vectors in the collection."""
+        search_params = {
+            "metric_type": "COSINE",
+            "params": {"ef": 64}
+        }
+        results = collection.search(
+            data=query_vectors,
+            anns_field="embedding",
+            param=search_params,
+            limit=top_k,
+            expr=None
+        )
+        return results
     
 
 if __name__ == "__main__":
-    milvus_manager = MilvusManager()
+    milvus_manager = MilvusCollectionManager()
+    collection, index_params = milvus_manager.create_collection_with_index("test_collection", dim=128)
+
+    retrieval_manager = RetrievalMilvusCollectionManager()
+    loaded_collection = retrieval_manager.load_collection("test_collection")    
+    
 
