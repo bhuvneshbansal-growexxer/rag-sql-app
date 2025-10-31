@@ -90,9 +90,9 @@ class RetrievalMilvusCollectionManager:
 
 if __name__ == "__main__":
     milvus_manager = MilvusCollectionManager()
-    collection, index_params = milvus_manager.create_collection_with_index("test_collection", dim=128)
+    # collection, index_params = milvus_manager.create_collection_with_index("example_collection", dim=128)
 
     retrieval_manager = RetrievalMilvusCollectionManager()
-    loaded_collection = retrieval_manager.load_collection("test_collection")    
+    loaded_collection = retrieval_manager.load_collection("example_collection")    
     
 

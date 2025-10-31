@@ -157,5 +157,5 @@ if __name__ == "__main__":
     db.connect()
     results = db.generate_json()
     if results:
-        save_json("schema1.json", results)
+        save_json("json/schema.json", results)
     db.close()
